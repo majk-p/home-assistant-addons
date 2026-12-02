@@ -1,5 +1,5 @@
 ---
-version: 1.0.21
+version: 2.0.0
 hassio_api: true
 init: false
 advanced: true
@@ -23,7 +23,9 @@ panel_title: Reverse SSH Tunnel
 
 options:
   username: null
-  private_key: null
+  generate_key: false
+  regenerate_key: false
+  strict_trust: false
   # password: null
   server:
     host: null
@@ -31,7 +33,12 @@ options:
 
 schema:
   username: str
-  private_key: password
+  private_key: password?
+  generate_key: bool
+  public_key: str?
+  bootstrap_command: str?
+  regenerate_key: bool
+  strict_trust: bool
   # password: password?
   server:
     host: str

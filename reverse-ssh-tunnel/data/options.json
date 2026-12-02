@@ -1,6 +1,8 @@
 {
     "username": "homeproxy",
-    "private_key": "xyz",
+    "generate_key": true,
+    "regenerate_key": false,
+    "strict_trust": false,
     "server": {
         "host": "ha.michalp.net",
         "port": 9090

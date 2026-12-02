@@ -5,10 +5,22 @@ configuration:
     description: User name used for opening the tunnel
   private_key:
     name: Private key
-    description: Private key used for authentication, if present, it will be preferred over password
-  password:
-    name: Password
-    description: Password for the ssh user, not recommended, used only when private key is empty
+    description: Your own private key, used when Generate key is off. Openssh format, not encrypted
+  generate_key:
+    name: Generate key
+    description: The add-on creates and keeps its own key pair in its data folder. Private key is ignored
+  public_key:
+    name: Public key
+    description: Managed by the add-on, reference only
+  bootstrap_command:
+    name: Setup script
+    description: Managed by the add-on. Run it on the server as root to create the tunnel user and install the key. Safe to run again. Replaces that user's authorized_keys, use a dedicated tunnel user
+  regenerate_key:
+    name: Regenerate key
+    description: Only with Generate key. Tick, save, then restart the add-on to create a new key pair. The tunnel stays down until the new Setup script is run on the server. Unticks itself
+  strict_trust:
+    name: Strict trust
+    description: "On: the server's host key is saved at first contact and a changed key is refused. After a server rebuild, forget the saved key (see DOCS). Off: any server key is accepted"
   server:
     host: 
       name: Hostname

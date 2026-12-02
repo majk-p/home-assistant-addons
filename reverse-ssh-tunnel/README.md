@@ -11,6 +11,3 @@ Initialize reverse tunnel to remote server to allow externalizing though reverse
 [armhf-shield]: https://img.shields.io/badge/armhf-yes-green.svg
 [armv7-shield]: https://img.shields.io/badge/armv7-yes-green.svg
 [i386-shield]: https://img.shields.io/badge/i386-yes-green.svg
-
-## Icon attribution
-Icon by https://www.flaticon.com/authors/surang downloaded from from https://www.flaticon.com/free-icon/pipe_952646
