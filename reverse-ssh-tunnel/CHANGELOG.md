@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- The log now confirms when the tunnel is up (`Tunnel up: …`), on first connection and after every reconnect.
+
 ## 2.0.1
 
 - The Setup script now runs through `sudo sh -c`, so it can be pasted into a normal user shell, and the key is isolated in a `KEY` variable at the start; previously it required a root shell.

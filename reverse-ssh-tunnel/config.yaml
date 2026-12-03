@@ -1,5 +1,5 @@
 ---
-version: 2.0.1
+version: 2.0.2
 hassio_api: true
 init: false
 advanced: true

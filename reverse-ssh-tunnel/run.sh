@@ -87,17 +87,48 @@ fi
 # autossh logs to syslog (which the container lacks) unless AUTOSSH_LOGFILE is
 # set; /dev/stdout is safe on the Docker pipe. -M 0: no monitor port; ssh's own
 # keepalives detect a dead connection (the restricted key could not open the
-# monitor's port anyway). The loader sets errexit and pipefail, so autossh's
-# own exit status must be caught through PIPESTATUS.
+# monitor's port anyway). It runs in the background with its output still teed
+# to /tmp/tunnel.log and to stdout; the process substitution keeps $! equal to
+# autossh's pid, so wait returns autossh's own status.
+: > /tmp/tunnel.log
 status=0
 AUTOSSH_LOGFILE=/dev/stdout autossh -M 0 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "${host_key_opts[@]}" \
   -o PubkeyAuthentication=yes \
   -o PasswordAuthentication=no \
   -o ExitOnForwardFailure=yes \
+  -o ConnectTimeout=10 \
   -i $key_file \
   -R $port:homeassistant.local:8123 \
   -N \
-  $username@$host 2>&1 | tee /tmp/tunnel.log || status=${PIPESTATUS[0]}
+  $username@$host > >(tee /tmp/tunnel.log) 2>&1 &
+pid=$!
+
+# Positive confirmation that the tunnel is up. The remote listener lives on
+# the server's loopback, so it cannot be probed from here; but with
+# ExitOnForwardFailure=yes ssh exits unless the server granted the forward, and
+# autossh exits if an attempt dies within AUTOSSH_GATETIME (30 s by default).
+# So "autossh still alive 35 s after it last started ssh, and no newer start"
+# means authenticated and forward granted. ConnectTimeout=10 above bounds an
+# attempt that is still in progress at the check. The pattern is anchored on
+# "starting ssh (count" so autossh's "restarting ssh" line is not counted as a start.
+up_wait=35
+poll=5
+connections=0
+while kill -0 "$pid" 2>/dev/null; do
+  current=$(grep -c 'starting ssh (count' /tmp/tunnel.log || true)
+  if [ "$current" -gt "$connections" ]; then
+    connections=$current
+    sleep "$up_wait"
+    kill -0 "$pid" 2>/dev/null || break
+    if [ "$(grep -c 'starting ssh (count' /tmp/tunnel.log || true)" -eq "$connections" ]; then
+      bashio::log.info "Tunnel up: $username@$host is listening on remote port $port (connection $connections)"
+    fi
+  else
+    sleep "$poll"
+  fi
+done
+# wait's non-zero status must not trip the loader's errexit: it is the diagnosis input.
+wait "$pid" || status=$?
 
 if [ "$status" != 0 ]; then
   bashio::log.error "Tunnel process exited with status $status ($username@$host, remote port $port)."

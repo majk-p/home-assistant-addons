@@ -49,7 +49,7 @@ The add-on can generate its own SSH key (recommended), or use one you paste.
 1. Fill in **User name**, **Hostname** and **Port**. Tick **Generate key** (recommended) or paste a **Private key**. Start the add-on.
 2. It fills two managed fields: **Public key** (reference only) and **Setup script** (a ready-to-run command).
 3. Copy the **Setup script** and run it on the server (it uses sudo). It is safe to repeat: it creates the user if it is missing and installs the key with the smallest rights (no shell, no password login, and the key can only open the one tunnel port). It replaces that user's `authorized_keys` with exactly one key, so use a dedicated tunnel user, never an account you log in with or whose keys another tool manages; in that case append the **Public key** yourself instead.
-4. If the server does not accept the key yet, the add-on prints the reason and the fix in its log and stops. After fixing, start it again, or turn on its **Watchdog** toggle for automatic restarts (Home Assistant restarts it up to 5 times with growing delay). Once connected, confirm that the public URL loads, or run `ss -ltn | grep <port>` on the server.
+4. If the server does not accept the key yet, the add-on prints the reason and the fix in its log and stops. After fixing, start it again, or turn on its **Watchdog** toggle for automatic restarts (Home Assistant restarts it up to 5 times with growing delay). When you see `Tunnel up: …` in its log, about 40 seconds after the start, the tunnel is working; confirm that the public URL loads, or run `ss -ltn | grep <port>` on the server.
 
 ### Bring your own key
 
@@ -82,6 +82,7 @@ The generated key and the saved host key (**Strict trust**) live in the add-on d
 Log lines carry local time with UTC offset, and the s6 start/stop chatter is silenced, so what remains is the add-on's own output and the ssh messages.
 
 - `No private key: paste one, or enable Generate key` in the log: **Generate key** is off and no **Private key** is set. Paste one or tick **Generate key**.
+- No `Tunnel up` line about 40 seconds after the start: the add-on prints the reason and stops; see the entry for that message below.
 - `The server does not accept this key`: the server does not have the current key, or **User name** is wrong. Run the current **Setup script** again.
 - `The server's host key differs from the saved one`: **Strict trust** is on and the server's key changed. If the server was rebuilt, forget the saved key and restart: `ssh-keygen -R <Hostname> -f /data/known_hosts` (with the SSH add-on: `/mnt/data/supervisor/addons/data/reverse-ssh-tunnel/known_hosts`).
 - `Port … is already in use on the server`: free it or change **Port**, then restart.
