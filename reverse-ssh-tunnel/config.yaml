@@ -8,7 +8,7 @@ name: Reverse SSH Tunnel
 description: >-
   Allow reverse SSH tunnel to your Home Assistant instance to externalize it via reverse proxy
 url: https://github.com/majk-p/home-assistant-addons/tree/main/reverse-ssh-tunnel
-image: "ghcr.io/majk-p/{arch}-reverse-ssh-tunnel"
+image: "ghcr.io/majk-p/reverse-ssh-tunnel"
 arch:
   - aarch64
   - amd64
