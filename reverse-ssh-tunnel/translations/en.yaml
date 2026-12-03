@@ -14,7 +14,7 @@ configuration:
     description: Managed by the add-on, reference only
   bootstrap_command:
     name: Setup script
-    description: Managed by the add-on. Run it on the server as root to create the tunnel user and install the key. Safe to run again. Replaces that user's authorized_keys, use a dedicated tunnel user
+    description: Managed by the add-on. Run it on the server (it uses sudo) to create the tunnel user and install the key. Safe to run again. Replaces that user's authorized_keys, use a dedicated tunnel user
   regenerate_key:
     name: Regenerate key
     description: Only with Generate key. Tick, save, then restart the add-on to create a new key pair. The tunnel stays down until the new Setup script is run on the server. Unticks itself

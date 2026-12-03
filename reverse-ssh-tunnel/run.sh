@@ -41,12 +41,17 @@ fi
 
 bashio::log.info "Tunnel starting: $username@$host, remote port $port -> homeassistant.local:8123, key $fingerprint, $key_origin"
 
-# Root script for the server: create the user (no shell, no password) and install
-# the key so it can only open the tunnel port.
-bootstrap_command=$(printf '%s && %s && %s | %s' \
-  "(id $username >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin -p '*' $username)" \
+# Setup script for the server, run through sudo so it can be pasted into a normal
+# user shell: create the user (no shell, no password) and install the key so it
+# can only open the tunnel port. Single-quoted for the user's shell, so nothing in
+# it may contain a single quote: KEY is just the key type and base64 body (no
+# comment), and inside the inner printf's double quotes \" is a literal quote
+# while \n stays backslash-n for printf to interpret.
+read -r key_type key_data _ <<< "$public_key"
+bootstrap_command=$(printf "sudo sh -c 'KEY=\"%s %s\"; %s && %s && %s | %s'" "$key_type" "$key_data" \
+  "(id $username >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin -p \"*\" $username)" \
   "install -d -m 700 -o $username -g $username /home/$username/.ssh" \
-  "printf '%s\n' 'restrict,port-forwarding,permitlisten=\"$port\" $public_key'" \
+  "printf \"restrict,port-forwarding,permitlisten=\\\"$port\\\" %s\\n\" \"\$KEY\"" \
   "install -m 600 -o $username -g $username /dev/stdin /home/$username/.ssh/authorized_keys")
 
 # Write public key and setup script back into this add-on's own options.
@@ -97,7 +102,7 @@ AUTOSSH_LOGFILE=/dev/stdout autossh -M 0 -o ServerAliveInterval=30 -o ServerAliv
 if [ "$status" != 0 ]; then
   bashio::log.error "Tunnel process exited with status $status ($username@$host, remote port $port)."
   if grep -q 'Permission denied' /tmp/tunnel.log; then
-    bashio::log.error "The server does not accept this key ($username, key $fingerprint, $key_origin). Fix: run the current Setup script on the server as root (add-on Configuration tab), or check User name."
+    bashio::log.error "The server does not accept this key ($username, key $fingerprint, $key_origin). Fix: run the current Setup script on the server (add-on Configuration tab; it uses sudo), or check User name."
   elif grep -q 'Host key verification failed' /tmp/tunnel.log; then
     bashio::log.error "The server's host key differs from the saved one (Strict trust is on). If the server was rebuilt, forget the saved key and restart: ssh-keygen -R $host -f /data/known_hosts (with the SSH add-on: /mnt/data/supervisor/addons/data/reverse-ssh-tunnel/known_hosts)."
   elif grep -Eq "remote port forwarding failed for listen port $port([^0-9]|\$)" /tmp/tunnel.log; then

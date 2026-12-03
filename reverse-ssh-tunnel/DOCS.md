@@ -48,7 +48,7 @@ The add-on can generate its own SSH key (recommended), or use one you paste.
 
 1. Fill in **User name**, **Hostname** and **Port**. Tick **Generate key** (recommended) or paste a **Private key**. Start the add-on.
 2. It fills two managed fields: **Public key** (reference only) and **Setup script** (a ready-to-run command).
-3. Copy the **Setup script** and run it on the server as root. It is safe to repeat: it creates the user if it is missing and installs the key with the smallest rights (no shell, no password login, and the key can only open the one tunnel port). It replaces that user's `authorized_keys` with exactly one key, so use a dedicated tunnel user, never an account you log in with or whose keys another tool manages; in that case append the **Public key** yourself instead.
+3. Copy the **Setup script** and run it on the server (it uses sudo). It is safe to repeat: it creates the user if it is missing and installs the key with the smallest rights (no shell, no password login, and the key can only open the one tunnel port). It replaces that user's `authorized_keys` with exactly one key, so use a dedicated tunnel user, never an account you log in with or whose keys another tool manages; in that case append the **Public key** yourself instead.
 4. If the server does not accept the key yet, the add-on prints the reason and the fix in its log and stops. After fixing, start it again, or turn on its **Watchdog** toggle for automatic restarts (Home Assistant restarts it up to 5 times with growing delay). Once connected, confirm that the public URL loads, or run `ss -ltn | grep <port>` on the server.
 
 ### Bring your own key
@@ -66,7 +66,7 @@ This applies to the generated key, which lives in the add-on data folder. A past
 1. Tick **Regenerate key** and save.
 2. Restart the add-on when Home Assistant offers it. It creates a new key pair, updates **Public key** and **Setup script**, and the checkbox unticks itself.
 3. Until step 4 the add-on stops with `The server does not accept this key` in its log. This is expected: the add-on already uses the new key, the server still has the old one.
-4. Copy the updated **Setup script** and run it on the server as root. It replaces the old key.
+4. Copy the updated **Setup script** and run it on the server (it uses sudo). It replaces the old key.
 5. Start the add-on again, or let **Watchdog** do it; the tunnel reconnects.
 
 ## Updates, reinstalls, backups
