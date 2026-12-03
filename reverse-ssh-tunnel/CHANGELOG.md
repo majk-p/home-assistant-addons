@@ -13,6 +13,7 @@
 - A busy remote port is now reported instead of silently ignored.
 - autossh no longer uses its monitor port (ssh keepalives detect a dead connection instead), so the server no longer needs loopback ports 2000 and 2001 free.
 - Nothing to do for existing installs.
+- Images are built for aarch64 and amd64 only: Home Assistant dropped the 32-bit architectures (i386, armhf, armv7) with 2025.12, and the current build tooling no longer builds them.
 
 ## 1.0.0
 

@@ -10,11 +10,8 @@ description: >-
 url: https://github.com/majk-p/home-assistant-addons/tree/main/reverse-ssh-tunnel
 image: "ghcr.io/majk-p/{arch}-reverse-ssh-tunnel"
 arch:
-  - armhf
-  - armv7
   - aarch64
   - amd64
-  - i386
 map:
   - config:ro
 
